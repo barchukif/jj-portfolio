@@ -178,3 +178,26 @@ main { flex: 1; padding: 2rem 1.5rem 4rem; }
 .dialogo-botoes { display: flex; justify-content: flex-end; gap: 0.75rem; }
 .erro { color: #ff7b72; font-size: 0.9rem; }
 .erro:empty { display: none; }
+
+/* botão de remover */
+.card { position: relative; }
+
+.btn-remover {
+  display: none;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  background: transparent;
+  color: #ff7b72;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 0.25rem 0.7rem;
+}
+.btn-remover:hover { border-color: #ff7b72; }
+.btn-remover:focus-visible { outline: 2px solid #ff7b72; outline-offset: 2px; }
+.btn-remover:disabled { opacity: 0.6; cursor: wait; }
+
+body.admin .btn-remover { display: inline-block; }
