@@ -20,6 +20,35 @@ function el(tag, classe, texto) {
   return e;
 }
 
+async function removerIntegrante(membro, botao) {
+  const certeza = confirm(
+    `Remover ${membro.nome}?\n\nAs habilidades e os projetos dessa pessoa também serão apagados. Não dá para desfazer.`
+  );
+  if (!certeza) return;
+
+  botao.disabled = true;
+
+  try {
+    const { data, error } = await db
+      .from('integrantes')
+      .delete()
+      .eq('id', membro.id)
+      .select('id');
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error('Você não tem permissão para remover, ou essa pessoa já foi removida.');
+    }
+
+    await carregarIntegrantes();
+  } catch (erro) {
+    console.error('Erro ao remover:', erro);
+    alert(erro.message || 'Não foi possível remover. Tente de novo.');
+    botao.disabled = false;
+  }
+}
+
 function criarCartao(membro) {
   const card = el('article', 'card');
 
@@ -75,6 +104,12 @@ function criarCartao(membro) {
     card.append(lista);
   }
 
+  const btnRemover = el('button', 'btn-remover', 'Remover');
+  btnRemover.type = 'button';
+  btnRemover.setAttribute('aria-label', `Remover ${membro.nome}`);
+  btnRemover.addEventListener('click', () => removerIntegrante(membro, btnRemover));
+  card.append(btnRemover);
+
   return card;
 }
 
@@ -118,6 +153,9 @@ async function atualizarAcesso() {
   $('btn-entrar').hidden = Boolean(session);
   $('btn-sair').hidden = !session;
   $('btn-novo').hidden = !admin;
+
+  document.body.classList.toggle('admin', admin);
+
   return admin;
 }
 
