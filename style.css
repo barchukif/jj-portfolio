@@ -106,7 +106,6 @@ main { flex: 1; padding: 2rem 1.5rem 4rem; }
   margin: 1.25rem 0 0.5rem;
 }
 
-/* Habilidades como "etiquetas" */
 .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .tag {
   background: rgba(88, 166, 255, 0.12);
@@ -132,3 +131,50 @@ main { flex: 1; padding: 2rem 1.5rem 4rem; }
   border-top: 1px solid var(--borda);
   font-size: 0.85rem;
 }
+/* Botões e formulários */
+[hidden] { display: none !important; }
+
+.acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+.botao {
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 0.5rem 1.1rem;
+}
+.botao:hover { border-color: var(--destaque); }
+.botao--principal { background: var(--destaque); border-color: var(--destaque); color: var(--fundo); font-weight: 600; }
+.botao:disabled { opacity: 0.6; cursor: wait; }
+
+.dialogo {
+  margin: auto; 
+  width: min(460px, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.75rem;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  color-scheme: dark;
+}
+.dialogo::backdrop { background: rgba(0, 0, 0, 0.7); }
+.dialogo form { display: flex; flex-direction: column; gap: 0.9rem; }
+.dialogo label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; color: var(--texto-suave); }
+.dialogo input,
+.dialogo textarea {
+  font: inherit;
+  color: var(--texto);
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+}
+.dialogo textarea { resize: vertical; }
+.dialogo :focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }
+.dialogo-botoes { display: flex; justify-content: flex-end; gap: 0.75rem; }
+.erro { color: #ff7b72; font-size: 0.9rem; }
+.erro:empty { display: none; }

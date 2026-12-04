@@ -1,12 +1,8 @@
-// ===== 1. Conexão =====
 const SUPABASE_URL = 'https://gpcpymhusocgorfgdktf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wGSHa5VnqqCp_4CQraj9CA_Hq8LtinA';
 
-// O CDN cria a variável global "supabase", por isso o cliente se chama "db"
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// ===== 2. Consulta =====
-// Busca cada integrante já com seus itens (graças à ligação entre as tabelas)
 async function buscarIntegrantes() {
   const { data, error } = await db
     .from('integrantes')
@@ -17,8 +13,6 @@ async function buscarIntegrantes() {
   return data;
 }
 
-// ===== 3. Funções de desenho =====
-// Cria elementos usando textContent (mais seguro que innerHTML)
 function el(tag, classe, texto) {
   const e = document.createElement(tag);
   if (classe) e.className = classe;
@@ -29,7 +23,6 @@ function el(tag, classe, texto) {
 function criarCartao(membro) {
   const card = el('article', 'card');
 
-  // Foto ou inicial
   if (membro.foto_url) {
     const img = el('img', 'avatar');
     img.src = membro.foto_url;
@@ -49,7 +42,6 @@ function criarCartao(membro) {
   const habilidades = itens.filter(i => i.tipo === 'habilidade');
   const projetos = itens.filter(i => i.tipo === 'projeto');
 
-  // Habilidades
   if (habilidades.length > 0) {
     card.append(el('h3', 'secao-titulo', 'Habilidades'));
     const tags = el('div', 'tags');
@@ -57,7 +49,6 @@ function criarCartao(membro) {
     card.append(tags);
   }
 
-  // Projetos
   if (projetos.length > 0) {
     card.append(el('h3', 'secao-titulo', 'Projetos'));
     const lista = el('ul', 'projetos');
@@ -87,8 +78,7 @@ function criarCartao(membro) {
   return card;
 }
 
-// ===== 4. Inicialização =====
-async function iniciar() {
+async function carregarIntegrantes() {
   const container = document.getElementById('integrantes');
 
   try {
@@ -108,4 +98,120 @@ async function iniciar() {
   }
 }
 
-iniciar();
+const $ = id => document.getElementById(id);
+
+async function atualizarAcesso() {
+  const { data: { session } } = await db.auth.getSession();
+  let admin = false;
+
+  if (session) {
+    const { data, error } = await db
+      .from('administradores')
+      .select('user_id')
+      .eq('user_id', session.user.id)
+      .maybeSingle();
+
+    if (error) console.error('Erro ao verificar permissão:', error);
+    admin = Boolean(data);
+  }
+
+  $('btn-entrar').hidden = Boolean(session);
+  $('btn-sair').hidden = !session;
+  $('btn-novo').hidden = !admin;
+  return admin;
+}
+
+function lerHabilidades(texto) {
+  const nomes = texto.split(',').map(n => n.trim()).filter(Boolean);
+  return nomes.filter((n, i) => nomes.findIndex(m => m.toLowerCase() === n.toLowerCase()) === i);
+}
+
+function aoEnviar(form, acao) {
+  const botao = form.querySelector('[type="submit"]');
+  const erro = form.querySelector('.erro');
+
+  form.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    erro.textContent = '';
+    botao.disabled = true;
+
+    try {
+      await acao(new FormData(form));
+    } catch (falha) {
+      console.error(falha);
+      erro.textContent = falha.message || 'Algo deu errado. Tente de novo.';
+    } finally {
+      botao.disabled = false;
+    }
+  });
+}
+
+function configurarFormularios() {
+  const dialogoLogin = $('dialogo-login');
+  const dialogoNovo = $('dialogo-novo');
+  const formLogin = $('form-login');
+  const formNovo = $('form-novo');
+  const previa = $('previa');
+
+  $('btn-entrar').addEventListener('click', () => dialogoLogin.showModal());
+  $('btn-novo').addEventListener('click', () => dialogoNovo.showModal());
+  $('btn-sair').addEventListener('click', async () => {
+    await db.auth.signOut();
+    await atualizarAcesso();
+  });
+
+  document.querySelectorAll('[data-fechar]').forEach(botao => {
+    botao.addEventListener('click', () => botao.closest('dialog').close());
+  });
+
+  formNovo.elements.habilidades.addEventListener('input', evento => {
+    const tags = lerHabilidades(evento.target.value).map(n => el('span', 'tag', n));
+    previa.replaceChildren(...tags);
+  });
+
+  aoEnviar(formLogin, async dados => {
+    const { error } = await db.auth.signInWithPassword({
+      email: dados.get('email'),
+      password: dados.get('senha')
+    });
+
+    if (error) {
+      throw error.code === 'invalid_credentials'
+        ? new Error('E-mail ou senha incorretos.')
+        : error;
+    }
+
+    if (!(await atualizarAcesso())) {
+      await db.auth.signOut();
+      await atualizarAcesso();
+      throw new Error('Essa conta não tem permissão para cadastrar.');
+    }
+
+    formLogin.reset();
+    dialogoLogin.close();
+  });
+
+  aoEnviar(formNovo, async dados => {
+    const nome = dados.get('nome').trim();
+    if (!nome) throw new Error('Informe o nome.');
+
+    const { error } = await db.rpc('cadastrar_integrante', {
+      p_nome: nome,
+      p_cargo: dados.get('cargo'),
+      p_bio: dados.get('bio'),
+      p_foto_url: dados.get('foto_url'),
+      p_habilidades: lerHabilidades(dados.get('habilidades'))
+    });
+
+    if (error) throw error;
+
+    formNovo.reset();
+    previa.replaceChildren();
+    dialogoNovo.close();
+    await carregarIntegrantes();
+  });
+}
+
+configurarFormularios();
+carregarIntegrantes();
+atualizarAcesso();
