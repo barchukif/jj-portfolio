@@ -212,6 +212,6 @@ function configurarFormularios() {
   });
 }
 
-configurarFormularios();
 carregarIntegrantes();
+configurarFormularios();
 atualizarAcesso();

@@ -13,6 +13,12 @@
     <p class="proposta">
       Curadoria técnica das competências, trajetórias e diferenciais do nosso grupo.
     </p>
+
+    <div class="acoes">
+      <button type="button" id="btn-entrar" class="botao">Entrar</button>
+      <button type="button" id="btn-novo" class="botao botao--principal" hidden>+ Adicionar pessoa</button>
+      <button type="button" id="btn-sair" class="botao" hidden>Sair</button>
+    </div>
   </header>
 
   <main>
@@ -22,8 +28,73 @@
   </main>
 
   <footer class="rodape">
-    <p>J&amp;J Portfolio · MVP</p>
+    <p>J&amp;J Portfolio</p>
   </footer>
+
+  <!-- Login -->
+  <dialog id="dialogo-login" class="dialogo">
+    <form id="form-login">
+      <h2>Entrar</h2>
+
+      <label>
+        E-mail
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+
+      <label>
+        Senha
+        <input type="password" name="senha" autocomplete="current-password" required>
+      </label>
+
+      <p class="erro" role="alert"></p>
+
+      <div class="dialogo-botoes">
+        <button type="button" class="botao" data-fechar>Cancelar</button>
+        <button type="submit" class="botao botao--principal">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cadastro de pessoa -->
+  <dialog id="dialogo-novo" class="dialogo">
+    <form id="form-novo">
+      <h2>Adicionar pessoa</h2>
+
+      <label>
+        Nome
+        <input type="text" name="nome" required>
+      </label>
+
+      <label>
+        Cargo
+        <input type="text" name="cargo" placeholder="Ex.: Estudante &amp; Desenvolvedor Web">
+      </label>
+
+      <label>
+        Bio
+        <textarea name="bio" rows="3"></textarea>
+      </label>
+
+      <label>
+        Link da foto
+        <input type="url" name="foto_url" placeholder="https://...">
+      </label>
+
+      <label>
+        Habilidades (separe por vírgula)
+        <input type="text" name="habilidades" placeholder="HTML, CSS, JavaScript">
+      </label>
+
+      <div id="previa" class="tags"></div>
+
+      <p class="erro" role="alert"></p>
+
+      <div class="dialogo-botoes">
+        <button type="button" class="botao" data-fechar>Cancelar</button>
+        <button type="submit" class="botao botao--principal">Salvar pessoa</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
